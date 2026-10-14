@@ -40,7 +40,7 @@ sudo docker run --rm -ti \
     -p 12346:12346 \
     --name harness_engineering_php_env \
     -v ~/.claude:/root/.claude \
-    -v ~/.claude.json:/root/.claude.json \
+    -e 'CLAUDE_CONFIG_DIR=/root/.claude' \
     -v /home/me/projects/my-app:/var/www/my-app \
     -e 'PRJ_HOME=/var/www/my-app' \
     -e 'TIMEZONE=Asia/Shanghai' \
@@ -65,7 +65,7 @@ sudo docker run --rm -ti \
 | `-p 12345:12345` | 将容器的 12345 端口（chrome_do_action）映射到本机，方便用本地浏览器插件连接 |
 | `-p 12346:12346` | 将容器的 12346 端口（chrome_call_your_claude_code）映射到本机，方便用本地浏览器插件连接 |
 | `-v ~/.claude:/root/.claude` | （可选）映射本机 Claude CLI 配置目录，复用本机的对话历史和设置 |
-| `-v ~/.claude.json:/root/.claude.json` | （可选）映射本机 Claude CLI 配置文件 |
+| `-e 'CLAUDE_CONFIG_DIR=/root/.claude'` | 让容器内 Claude CLI 的主配置写进上面挂载的目录（即 `/root/.claude/.claude.json`）。不要改成单文件挂载 `~/.claude.json`——单文件挂载会与宿主侧互写打架（容器报 configuration file not found、宿主文件还会被清成 0 字节） |
 | `-v {CODE_PATH}:/var/www/{PROJECT_NAME}` | 将项目代码目录挂载进容器 |
 | `-e PRJ_HOME` | 项目在容器内的根目录路径 |
 | `-e TIMEZONE` | 容器时区，默认 `Asia/Shanghai` |
