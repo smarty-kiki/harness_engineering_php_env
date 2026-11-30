@@ -24,7 +24,7 @@
 - pip
 - claude (Anthropic CLI)
 - chrome_do_action
-- chrome_call_your_claude_code
+- chrome_call_your_claude_code（服务端为前台看板进程，由 tmux 的 `cyc` session 托管）
 
 ### 快速开始
 
@@ -48,6 +48,8 @@ sudo docker run --rm -ti \
 ```
 
 > **注意：** 要使用容器的完整开发能力，必须通过上述方式启动容器（即 `docker run ... start` 启动命令末尾带上 `start`）。启动完成后会直接进入 `start` 命令的界面——基础服务（nginx、MariaDB、redis、beanstalkd、php-fpm、supervisor 等）已启动完毕，并已进入 tmux 开发会话。请勿使用 `docker exec` 等方式绕过 `start` 直接进入容器，否则服务不会启动，开发能力不完整。
+
+> **tmux 窗口：** 容器启动后进入 tmux 的 `init` 会话，窗口依次是 `claude`、`bash`、`php-code-logs`、`mysql-sql-logs`、`redis-logs`（只监控 redis 命令）、`cda-logs`、`cyc`。其中 `cyc` 运行 chrome_call_your_claude_code 的服务端看板（待完成 / 处理中 / 已完成三列，浏览器插件发来的要求先入队，Claude 空闲时自动经 tmux 下发，支持连续排队），看板服务的日志在 `/tmp/chrome/server-<日期>.log`。用 `Ctrl+B` 加窗口序号切换。
 
 > **关于 ClickHouse：** ClickHouse 属于可选组件，默认不启动（省内存，tmux 里不会有它的日志窗口，发给 claude 的系统提示词里也不包含它）。项目需要 ClickHouse 时，在启动命令末尾追加 `--enable clickhouse`，即 `... harness_engineering_php_env start --enable clickhouse`。
 
