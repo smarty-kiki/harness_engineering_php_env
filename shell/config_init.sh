@@ -61,7 +61,4 @@ ln -fs /var/www/chrome_do_action/server/supervisord.conf /etc/supervisor/conf.d/
 mkdir /var/log/mysql
 chown mysql /var/log/mysql
 
-mkdir -p /var/log/clickhouse-server
-chown clickhouse:clickhouse /var/log/clickhouse-server
-
 mkdir /tmp/chrome

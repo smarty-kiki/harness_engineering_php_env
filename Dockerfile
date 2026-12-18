@@ -1,7 +1,6 @@
 FROM debian
 
-# 构建环境带 tty 时，clickhouse 的 postinst（clickhouse install）会因为在 tty 上等密码输入而卡死构建，
-# 它只在 stdout 是 tty 且 DEBIAN_FRONTEND 不是 noninteractive 时才去读密码，这里统一声明为非交互
+# 构建环境带 tty 时，部分 deb 包的 postinst 会因为在 tty 上等交互输入而卡死构建，这里统一声明为非交互
 ARG DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && \
@@ -36,22 +35,6 @@ RUN apt-get install phpunit -y && \
 RUN apt-get install python3-pip -y && \
     apt-get install curl -y
 
-# clickhouse 需要先导入官方源与签名密钥（curl、gnupg 要到上面一层才装好）
-RUN curl -fsSL 'https://packages.clickhouse.com/rpm/lts/repodata/repomd.xml.key' | gpg --dearmor -o /usr/share/keyrings/clickhouse-keyring.gpg && \
-    echo "deb [signed-by=/usr/share/keyrings/clickhouse-keyring.gpg arch=$(dpkg --print-architecture)] https://packages.clickhouse.com/deb lts main" > /etc/apt/sources.list.d/clickhouse.list && \
-    printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d && \
-    chmod +x /usr/sbin/policy-rc.d && \
-    apt-get update && \
-    apt-get install clickhouse-server -y && \
-    apt-get install clickhouse-client -y && \
-    rm -f /usr/sbin/policy-rc.d
-
-# 没有 systemd，用自己写的 init 脚本替换 deb 自带的（原因见脚本里的注释），配置一律用 config.d 覆盖
-RUN mkdir -p /etc/clickhouse-server/config.d
-COPY ./config/clickhouse_config.xml /etc/clickhouse-server/config.d/harness.xml
-COPY ./config/clickhouse_init.sh /etc/init.d/clickhouse-server
-RUN chmod +x /etc/init.d/clickhouse-server
-
 RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
 RUN apt install -y nodejs
 
@@ -84,6 +67,6 @@ RUN /bin/bash /tmp/config_init.sh
 
 ENV LC_ALL C.UTF-8
 
-EXPOSE 80 3306 8123 12345 12346
+EXPOSE 80 3306 12345 12346
 
 CMD start

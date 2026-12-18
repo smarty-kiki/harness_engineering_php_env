@@ -10,7 +10,6 @@
 - mariadb-server
 - redis-server
 - beanstalkd
-- clickhouse-server（可选组件，默认不启动，启动命令末尾加 `--enable clickhouse` 才启动）
 - php8.4-fpm
 - phpunit
 - inotify-tools
@@ -33,7 +32,6 @@
 sudo docker run --rm -ti \
     -p 80:80 \
     -p 3306:3306 \
-    -p 8123:8123 \
     -p 12345:12345 \
     -p 12346:12346 \
     --name harness_engineering_php_env \
@@ -49,8 +47,6 @@ sudo docker run --rm -ti \
 
 > **tmux 窗口：** 容器启动后进入 tmux 的 `init` 会话，窗口依次是 `claude`、`bash`、`php-code-logs`、`mysql-sql-logs`、`redis-logs`（只监控 redis 命令）、`cda-logs`、`cyc`。其中 `cyc` 运行 chrome_call_your_claude_code 的服务端看板（待完成 / 处理中 / 已完成三列，浏览器插件发来的要求先入队，Claude 空闲时自动经 tmux 下发，支持连续排队），看板服务的日志在 `/tmp/chrome/server-<日期>.log`。用 `Ctrl+B` 加窗口序号切换。
 
-> **关于 ClickHouse：** ClickHouse 属于可选组件，默认不启动（省内存，tmux 里不会有它的日志窗口，发给 claude 的系统提示词里也不包含它）。项目需要 ClickHouse 时，在启动命令末尾追加 `--enable clickhouse`，即 `... harness_engineering_php_env start --enable clickhouse`。
-
 ### 参数说明
 
 | 参数 | 说明 |
@@ -58,7 +54,6 @@ sudo docker run --rm -ti \
 | `--rm` | 容器退出后自动删除，不留残留 |
 | `-p 80:80` | 将容器的 80 端口（nginx）映射到本机 80 端口 |
 | `-p 3306:3306` | 将容器的 3306 端口（MariaDB）映射到本机，方便用本地客户端连接 |
-| `-p 8123:8123` | 将容器的 8123 端口（ClickHouse HTTP 接口）映射到本机，方便用本地客户端连接 |
 | `-p 12345:12345` | 将容器的 12345 端口（chrome_do_action）映射到本机，方便用本地浏览器插件连接 |
 | `-p 12346:12346` | 将容器的 12346 端口（chrome_call_your_claude_code）映射到本机，方便用本地浏览器插件连接 |
 | `-v ~/.claude:/root/.claude` | （可选）映射本机 Claude CLI 配置目录，复用本机的对话历史和设置 |
@@ -69,7 +64,6 @@ sudo docker run --rm -ti \
 | `-e HTTP_PORT` | 宿主机映射容器 nginx 80 端口的端口，默认 80。claude 的提示词里，容器外浏览器（cda）访问项目会用它拼地址；容器内自己请求自己始终用 80 |
 | `-e BEFORE_START_SHELL` | （可选）容器启动、服务进程启动前执行的初始化脚本，如准备目录、权限、服务启动前依赖的配置文件等 |
 | `-e AFTER_START_SHELL` | （可选）容器启动后执行的初始化脚本，如建表、导入测试数据等 |
-| `start --enable <组件名>` | 跟在启动命令末尾的 `start` 后面，启动默认不启动的可选组件，当前支持 `clickhouse`，如 `start --enable clickhouse` |
 
 ### 组件调参（2C4G 基准）
 
