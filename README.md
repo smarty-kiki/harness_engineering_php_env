@@ -78,3 +78,4 @@ sudo docker run --rm -ti \
 | beanstalkd | 没动：可调的只有 `-z`，早先已从默认 64K 提到 512K | — |
 
 > 另修了 redis / beanstalkd 的 init 脚本：`start-stop-daemon --exec` 认进程在 rosetta 包装层下永远匹配不上，导致 `service redis-server restart` 静默假成功、`service beanstalkd restart` 报 failed 且写坏 pidfile；改成 `--name` / `--startas` 后原生机器行为不变。细节见 `shell/config_init.sh`。
+
